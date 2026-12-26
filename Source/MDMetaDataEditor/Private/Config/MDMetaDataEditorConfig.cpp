@@ -132,15 +132,16 @@ UMDMetaDataEditorConfig::UMDMetaDataEditorConfig()
 		FMDMetaDataKey{ TEXT("AllowedTypes"), EMDMetaDataEditorKeyType::String, TEXT("Limit which Primary Data Assets may be selected to one or more specific Primary Asset Types.") }.SetSupportedProperty({ UEdGraphSchema_K2::PC_Struct, NAME_None, TBaseStructure<FPrimaryAssetId>::Get() })
 	});
 
-	// Data Tables
-	const TSet<FMDMetaDataEditorPropertyType> DataTableTypes = {
-		{ UEdGraphSchema_K2::PC_Struct, NAME_None, FDataTableRowHandle::StaticStruct() },
+	// Row handles have a custom picker. Data table references use the standard asset picker.
+	const TSet<FMDMetaDataEditorPropertyType> DataTableReferenceTypes = {
 		{ UEdGraphSchema_K2::PC_Object, NAME_None, UDataTable::StaticClass() },
 		{ UEdGraphSchema_K2::PC_SoftObject, NAME_None, UDataTable::StaticClass() }
 	};
 	MetaDataKeys.Append({
-		FMDMetaDataKey{ TEXT("RowType"), EMDMetaDataEditorKeyType::String, TEXT("Limit the selection to a specific data table row struct type.") }.SetSupportedProperties(DataTableTypes),
-		FMDMetaDataKey{ TEXT("RequiredAssetDataTags"), EMDMetaDataEditorKeyType::String, TEXT("Limit the selection to data tables with matching asset data tags.") }.SetSupportedProperties(DataTableTypes)
+		FMDMetaDataKey{ TEXT("RowType"), EMDMetaDataEditorKeyType::String, TEXT("Filter this row handle's tables by row struct path, e.g. /Game/Rows/S_Item.S_Item") }
+			.SetSupportedProperty({ UEdGraphSchema_K2::PC_Struct, NAME_None, FDataTableRowHandle::StaticStruct() }),
+		FMDMetaDataKey{ TEXT("RequiredAssetDataTags"), EMDMetaDataEditorKeyType::String, TEXT("Limit the selection to data tables with matching asset tags. To filter by row type, use the full row struct path:\nRowStructure=/Game/Rows/S_Item.S_Item\nRowStructure=/Script/UMG.RichTextStyleRow") }
+			.SetSupportedProperties(DataTableReferenceTypes)
 	});
 
 	// Colors
